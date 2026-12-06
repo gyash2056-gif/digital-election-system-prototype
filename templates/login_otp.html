@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Verify sample OTP{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="card auth-card" aria-labelledby="otp-title">
+    <div class="form-titlebar"><p class="eyebrow eyebrow-light">Sign-in verification · Step 2 of 2</p><h1 id="otp-title">Enter the sample OTP</h1></div>
+    <p class="auth-intro">Enter the six-digit code below to finish signing in to this local demo.</p>
+    <div class="note"><strong>Sample OTP: 123456.</strong> This fixed code is for demonstration only. No SMS is sent and no identity service is contacted.</div>
+    <form method="post" action="{{ url_for('demo_login_otp') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-field"><label for="otp">Six-digit sample code</label><input type="text" id="otp" name="otp" required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" autofocus></div>
+      <button class="btn full" type="submit">Verify and sign in</button>
+    </form>
+    <p class="auth-links"><a href="{{ url_for('login') }}">Cancel and return to sign in</a></p>
+  </section>
+  <aside class="auth-side"><p class="eyebrow eyebrow-light">Verification flow</p><h2>Keep each step clear</h2>
+    <div class="security-point"><span class="security-check" aria-hidden="true">✓</span><div><strong>Demo number matched</strong><span>The account number was checked in this local app.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">2</span><div><strong>Complete sign-in</strong><span>Successful verification returns you to your role-specific page.</span></div></div>
+  </aside>
+</div>
+{% endblock %}

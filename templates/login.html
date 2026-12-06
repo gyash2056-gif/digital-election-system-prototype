@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Secure voter authentication{% endblock %}
+{% block content %}
+<section class="portal-intro" aria-labelledby="login-title">
+  <div class="portal-intro-copy"><p class="eyebrow">Digital Election System</p><h1 id="login-title">Secure Voter Authentication</h1><p>Access your assigned election, review the ballot, and verify your receipt.</p></div>
+  <div class="intro-lock"><span aria-hidden="true">▣</span><span>Prototype security overview</span><strong>AES-256-GCM · RSA-OAEP · SHA-256 audit chain</strong></div>
+</section>
+<section class="quick-services" aria-label="Quick services">
+  <a class="service-tile" href="#sign-in"><span class="service-icon" aria-hidden="true">↪</span><span><strong>Sign in</strong><small>Continue to your voter or admin workspace</small></span></a>
+  {% if config.LOCAL_DEMO_MODE %}<a class="service-tile" href="{{ url_for('signup') }}"><span class="service-icon" aria-hidden="true">＋</span><span><strong>Demo voter registration</strong><small>Create a local prototype account</small></span></a>{% endif %}
+  <a class="service-tile" href="#security-process"><span class="service-icon" aria-hidden="true">◇</span><span><strong>Know the process</strong><small>How ballot protection and audit work</small></span></a>
+</section>
+<div class="auth-layout">
+  <section class="card auth-card form-card" id="sign-in" aria-labelledby="signin-heading">
+    <div class="form-titlebar"><h2 id="signin-heading">Sign in to continue</h2></div>
+    {% if not demo_mode %}<p class="auth-intro">Continue securely through the configured identity provider.</p>{% endif %}
+    {% if digilocker_configured %}
+      <form method="post" action="{{ url_for('digilocker_login') }}" class="digilocker-start-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if turnstile_required %}<div class="bot-check" data-turnstile-widget data-sitekey="{{ turnstile_site_key }}" aria-label="Bot verification"></div>{% endif %}
+        <button class="btn full" type="submit">Continue with DigiLocker</button>
+      </form>
+      <p class="help-text">DigiLocker manages its sign-in and OTP. This application does not collect that OTP.</p>
+    {% elif not demo_mode %}
+      <div class="note warning" role="status">DigiLocker sandbox is not configured. An administrator must set the partner credentials and registered callback URL.</div>
+    {% endif %}
+    {% if demo_mode %}
+      {% if digilocker_configured %}<div class="auth-divider">or use local demo access</div>{% endif %}
+      <form method="post" action="{{ url_for('login') }}" autocomplete="on" data-login-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-field"><label for="username">Username</label><input type="text" id="username" name="username" required maxlength="64" autocomplete="username" autofocus></div>
+        <div class="form-field"><label for="password">Password</label><div class="password-control"><input type="password" id="password" name="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-password-toggle="#password" aria-pressed="false">Show</button></div></div>
+        {% if turnstile_required %}<div class="bot-check" data-turnstile-widget data-sitekey="{{ turnstile_site_key }}" aria-label="Bot verification"></div>{% endif %}
+        <button class="btn full" type="submit">Sign in securely</button>
+      </form>
+      <p class="auth-links">Don't have an account? <a href="{{ url_for('signup') }}">Create a voter account</a></p>
+      {% if not turnstile_required %}<p class="help-text">No bot challenge is configured in local demo mode.</p>{% endif %}
+    {% endif %}
+    <div class="trust-grid" aria-label="Security information">
+      <div class="trust-item"><strong>Ballot confidentiality</strong><span>The server encrypts a ballot at submission. The stored ballot record does not include the voter’s account ID.</span></div>
+      <div class="trust-item"><strong>Eligibility and one vote</strong><span>The backend enforces election-specific eligibility and prevents duplicate submissions.</span></div>
+    </div>
+  </section>
+  <aside class="auth-side" aria-label="About this prototype">
+    <p class="eyebrow eyebrow-light">A local-first prototype</p><h2>Clear steps. Verifiable records.</h2><p>Access depends on the election and account role assigned in the system.</p>
+    <div class="security-point"><span class="security-check" aria-hidden="true">1</span><div><strong>Authenticate</strong><span>Use the configured provider or the local demo login.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">2</span><div><strong>Review and submit</strong><span>Check your candidate selection before the final ballot submission.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">3</span><div><strong>Verify the record</strong><span>Use the receipt to confirm an encrypted ballot is stored. The receipt does not reveal the choice.</span></div></div>
+  </aside>
+</div>
+<section class="process-section" id="security-process" aria-labelledby="process-title">
+  <div class="section-heading"><p class="eyebrow">Know your process</p><h2 id="process-title">How the prototype protects a ballot</h2><p>These controls are implemented by the local server; this is not end-to-end or voter-device encryption.</p></div>
+  <div class="process-grid">
+    <article class="process-step"><span class="process-number">01</span><h3>Eligibility check</h3><p>An election-specific keyed voter reference is checked and consumed only when a ballot is accepted.</p></article>
+    <article class="process-step"><span class="process-number">02</span><h3>Ballot encryption</h3><p>AES-256-GCM encrypts the selected candidate; RSA-OAEP wraps the one-time AES key for later tallying.</p></article>
+    <article class="process-step"><span class="process-number">03</span><h3>Audit chain</h3><p>System events are linked with SHA-256 hashes. An administrator or auditor can verify the chain from the audit page.</p></article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Create demo voter account{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="card auth-card" aria-labelledby="signup-title">
+    <div class="form-titlebar"><p class="eyebrow eyebrow-light">New voter account</p><h1 id="signup-title">Create your demo account</h1></div>
+    <p class="auth-intro">Set up a local account for this classroom prototype. An administrator must add the account to an election before it can vote.</p>
+    <div class="note warning"><strong>Demo only:</strong> Use a made-up 12-digit value. Never enter a real Aadhaar number. This app does not contact UIDAI or send an OTP.</div>
+    <form method="post" action="{{ url_for('signup') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-field"><label for="full_name">Full name</label><input type="text" id="full_name" name="full_name" required minlength="2" maxlength="80" autocomplete="name"></div>
+      <div class="form-field"><label for="username">Choose a username</label><input type="text" id="username" name="username" required minlength="3" maxlength="32" autocomplete="username"></div>
+      <div class="form-field">
+        <label for="aadhaar_number">Aadhaar number (12 digits) — demo only</label>
+        <input type="text" id="aadhaar_number" name="aadhaar_number" required inputmode="numeric" pattern="[0-9]{12}" minlength="12" maxlength="12" autocomplete="off" aria-describedby="aadhaar-help">
+        <small id="aadhaar-help">This made-up value is stored as a keyed hash for the local verification flow.</small>
+      </div>
+      <div class="form-field">
+        <label for="password">Create password</label>
+        <div class="password-control"><input type="password" id="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-help"><button class="password-toggle" type="button" data-password-toggle="#password" aria-pressed="false">Show</button></div>
+        <small id="password-help">Use at least 8 characters, with letters and numbers.</small>
+      </div>
+      <div class="form-field">
+        <label for="confirm_password">Confirm password</label>
+        <div class="password-control"><input type="password" id="confirm_password" name="confirm_password" required minlength="8" maxlength="128" autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle="#confirm_password" aria-pressed="false">Show</button></div>
+      </div>
+      {% if turnstile_required %}<div class="bot-check" data-turnstile-widget data-sitekey="{{ turnstile_site_key }}" aria-label="Bot verification"></div>{% endif %}
+      <button class="btn full" type="submit">Create demo account</button>
+    </form>
+    <p class="auth-links">Already registered? <a href="{{ url_for('login') }}">Return to sign in</a></p>
+  </section>
+  <aside class="auth-side"><p class="eyebrow eyebrow-light">Local demonstration</p><h2>What happens after registration?</h2>
+    <div class="security-point"><span class="security-check" aria-hidden="true">1</span><div><strong>Verify at sign-in</strong><span>Enter the same made-up 12-digit value, then the fixed sample OTP shown by the demo.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">2</span><div><strong>Wait for election access</strong><span>An administrator assigns eligible demo accounts to each draft election.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">3</span><div><strong>Protect real information</strong><span>This prototype is not connected to Aadhaar, UIDAI, or an SMS provider.</span></div></div>
+  </aside>
+</div>
+{% endblock %}

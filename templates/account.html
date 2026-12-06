@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Profile and account{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">Account details</p>
+  <h1>Your profile</h1>
+  <p class="sub">Details for the account currently signed in.</p>
+</header>
+<section class="card profile-card" aria-labelledby="profile-details-title">
+  <div class="card-header"><div><h2 id="profile-details-title">Personal account</h2><p>Only information stored for this account is shown here.</p></div><span class="badge b-success">{% if user.active %}Active{% else %}Inactive{% endif %}</span></div>
+  <dl class="profile-details">
+    <div><dt>Full name</dt><dd>{{ user.full_name }}</dd></div>
+    <div><dt>Username</dt><dd class="mono">{{ user.username }}</dd></div>
+    <div><dt>Account type</dt><dd>{{ user.role|capitalize }}</dd></div>
+    <div><dt>Sign-in account</dt><dd>{% if user.digilocker_id %}DigiLocker linked{% else %}Local demo account{% endif %}</dd></div>
+    <div><dt>Last login</dt><dd>Not recorded</dd></div>
+  </dl>
+  <p class="note mt-16">Passwords, Aadhaar numbers, and raw identity-provider IDs are not displayed on this page.</p>
+  {% if user.role == 'admin' %}<a class="btn sec" href="{{ url_for('admin') }}">Return to administrator dashboard</a>
+  {% elif user.role == 'auditor' %}<a class="btn sec" href="{{ url_for('audit_home') }}">Return to audit dashboard</a>
+  {% else %}<a class="btn sec" href="{{ url_for('voter_home') }}">Return to voter Home</a>{% endif %}
+</section>
+{% endblock %}

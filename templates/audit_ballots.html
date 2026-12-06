@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Encrypted ballot records{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('audit_home') }}">← Security &amp; audit</a></p>
+<header class="page-heading"><p class="eyebrow">Security monitoring</p><h1>Encrypted ballot box</h1><p class="sub">{{ e.title }} · {{ items|length }} encrypted ballot(s)</p></header>
+<div class="note">This view displays receipt identifiers and ciphertext digests only. Ballot choices are not displayed.</div>
+<section class="card mt-18"><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Ciphertext digest · first 24 hex characters</th></tr></thead><tbody>
+  {% for i in items %}<tr><td class="mono">{{ i.id }}</td><td class="mono">{{ i.digest }}</td></tr>{% else %}<tr><td colspan="2">No encrypted ballots are stored.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

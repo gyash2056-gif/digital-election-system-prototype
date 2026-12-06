@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Election results{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Published tally</p><h1>Results: {{ e.title }}</h1><p class="sub"><span class="badge b-tallied">Tally complete</span></p></header>
+<div class="stats-grid three-col">
+  <div class="stat-card"><div class="stat-number">{{ total }}</div><div class="stat-label">Votes counted</div></div>
+  <div class="stat-card"><div class="stat-number">{{ registered }}</div><div class="stat-label">Eligible voters</div></div>
+  <div class="stat-card"><div class="stat-number">{{ ((total / registered * 100) if registered else 0) | round(0) | int }}%</div><div class="stat-label">Turnout</div></div>
+</div>
+<section class="card">
+  <div class="card-header"><div><h2>Candidate tally</h2><p>Results from the completed encrypted ballot tally.</p></div></div>
+  {% if winners %}<div class="note success">{% if winners|length == 1 %}Highest vote count:{% else %}Tied highest vote count:{% endif %} <strong>{{ winners | join(', ') }}</strong></div>{% endif %}
+  <div class="table-wrap mt-16"><table><thead><tr><th>Candidate</th><th>Votes</th><th>Share of votes</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.display_name }}</td><td>{{ r.votes }}</td><td><progress aria-label="{{ r.display_name }} votes" max="{{ total or 1 }}" value="{{ r.votes }}"></progress></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

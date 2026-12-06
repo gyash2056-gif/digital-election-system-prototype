@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{% if request.args.get('view') == 'results' %}Elections &amp; results{% else %}Voter dashboard{% endif %}{% endblock %}
+{% block content %}
+{% if request.args.get('view') != 'results' %}
+<header class="page-heading">
+  <p class="eyebrow">Voter workspace</p>
+  <div class="heading-row"><div><h1>Welcome, {{ user.full_name }}</h1><p class="sub">Your election access and submission status are shown here.</p></div><span class="badge b-eligible">Voter account active</span></div>
+</header>
+{% endif %}
+{% if request.args.get('view') != 'results' %}
+<section aria-labelledby="active-elections-title">
+  <div class="card-header"><div><h2 id="active-elections-title">Active elections</h2><p>Open elections assigned to your account.</p></div></div>
+  {% for it in items if it.e.status == 'open' %}
+  <article class="card election-card">
+    <div>
+      <h2>{{ it.e.title }}</h2>
+      <div class="election-meta">
+        <span class="badge b-open">Election active</span>
+        {% if not it.voted %}<span class="badge b-eligible">Eligible to vote</span>{% endif %}
+        {% if it.voted %}<span class="badge b-submitted">Vote submitted</span>{% endif %}
+        {% if it.e.opens_at %}<span>Opened {{ it.e.opens_at }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="btn-row">
+      {% if not it.voted %}<a class="btn" href="{{ url_for('vote', eid=it.e.election_id) }}">Cast your vote</a>
+      {% else %}<span class="ok-t" role="status">✓ Ballot recorded</span>{% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="card empty-state"><h2>No active elections</h2><p>There are no open elections assigned to your account right now.</p></div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if request.args.get('view') == 'results' %}
+<section id="elections-results" aria-labelledby="elections-results-title">
+  <div class="card-header"><div><h2 id="elections-results-title">Elections &amp; results</h2><p>Closed elections and published results.</p></div></div>
+  {% for it in items if it.e.status in ['closed', 'tallied'] %}
+  <article class="card election-card">
+    <div>
+      <h2>{{ it.e.title }}</h2>
+      <div class="election-meta">
+        <span class="badge b-{{ it.e.status }}">{{ 'Results published' if it.e.status == 'tallied' else 'Voting closed' }}</span>
+        {% if it.voted %}<span class="badge b-submitted">Vote submitted</span>{% endif %}
+        {% if it.e.opens_at %}<span>Opened {{ it.e.opens_at }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="btn-row">
+      {% if it.e.status == 'tallied' %}<a class="btn sec" href="{{ url_for('results', eid=it.e.election_id) }}">View results</a>
+      {% else %}<span class="help-text">Results are not published yet.</span>{% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="card empty-state"><h2>No previous election results</h2><p>Closed elections and published results will appear here.</p></div>
+  {% endfor %}
+</section>
+{% endif %}
+{% if request.args.get('view') != 'results' %}
+<div class="grid g2">
+  <section class="card">
+    <h2>Voting instructions</h2>
+    <div class="instructions">
+      <div class="instruction"><span class="instruction-number">1</span><strong>Check the election</strong><span>Confirm its status is open and your account is marked eligible.</span></div>
+      <div class="instruction"><span class="instruction-number">2</span><strong>Review candidates</strong><span>Select one candidate and review your selection before proceeding.</span></div>
+      <div class="instruction"><span class="instruction-number">3</span><strong>Keep your receipt</strong><span>Use the receipt number to check that an encrypted ballot was stored.</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Privacy and security</h2>
+    <p class="sub">The app encrypts the selected candidate before storing a ballot. The receipt confirms storage only; it does not reveal your selection.</p>
+    <p><a href="{{ url_for('receipt_check') }}">Check an encrypted ballot receipt</a></p>
+    <p class="help-text">This is a local educational prototype. It is not an official election service.</p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

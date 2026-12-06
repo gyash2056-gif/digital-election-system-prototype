@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Check ballot receipt{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Ballot verification</p><h1>Check an encrypted ballot receipt</h1><p class="sub">Confirm that a ballot with this receipt number is present in the encrypted ballot box.</p></header>
+<section class="card login form-card"><div class="form-titlebar"><p class="eyebrow eyebrow-light">Ballot verification</p><h2>Find a stored receipt</h2></div>
+  <form method="post" action="{{ url_for('receipt_check') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field"><label for="receipt">Receipt number</label><input type="text" id="receipt" name="receipt" placeholder="BAL-XXXXXXXXXXXX" maxlength="32" required autocomplete="off"></div>
+    <button class="btn" type="submit">Check receipt</button>
+  </form>
+  {% if found %}{% if found.ok %}<div class="note success mt-18" role="status">✓ Found an encrypted ballot for <strong>{{ found.title }}</strong>. Its candidate choice is not revealed here.</div>
+    {% else %}<div class="note warning mt-18" role="status">No ballot with receipt number <span class="mono">{{ found.id }}</span> was found.</div>{% endif %}{% endif %}
+</section>
+{% endblock %}

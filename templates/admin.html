@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Administration</p><div class="heading-row"><div><h1>Election administration</h1><p class="sub">Manage elections, candidate lists, voter eligibility, and tallying.</p></div><span class="badge b-info">Administrator access</span></div></header>
+<div class="stats-grid" aria-label="Election system overview">
+  <div class="stat-card"><div class="stat-number">{{ elections|length }}</div><div class="stat-label">Elections</div></div>
+  <div class="stat-card"><div class="stat-number">{{ users|selectattr('role','equalto','voter')|list|length }}</div><div class="stat-label">Voter accounts</div></div>
+  <div class="stat-card"><div class="stat-number">{{ elections|map(attribute='n_elig')|sum }}</div><div class="stat-label">Eligibility entries</div></div>
+  <div class="stat-card"><div class="stat-number">{{ elections|map(attribute='n_ballots')|sum }}</div><div class="stat-label">Encrypted ballots</div></div>
+</div>
+<section class="card">
+  <div class="card-header"><div><h2>Election management</h2><p>Open an election record to manage candidates, eligibility, and its lifecycle.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Election</th><th>Status</th><th>Candidates</th><th>Eligible entries</th><th>Ballots stored</th><th>Actions</th></tr></thead><tbody>
+    {% for e in elections %}<tr><td><strong>{{ e.title }}</strong></td><td><span class="badge b-{{ e.status }}">{{ e.status }}</span></td><td>{{ e.n_cands }}</td><td>{{ e.n_elig }}</td><td>{{ e.n_ballots }}</td><td><a class="btn sec sm" href="{{ url_for('election_admin', eid=e.election_id) }}">Manage election</a></td></tr>
+    {% else %}<tr><td colspan="6">No elections have been created.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <form method="post" action="{{ url_for('election_create') }}" class="row-actions mt-18 create-election-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grow"><label for="title">New election title</label><input type="text" id="title" name="title" required minlength="3" maxlength="120"></div>
+    <button class="btn" type="submit">Create draft election</button>
+  </form>
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Account directory</h2><p>Voter accounts are assigned to specific elections from each election’s management page.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>Account status</th></tr></thead><tbody>
+    {% for u in users %}<tr><td class="mono">{{ u.username }}</td><td>{{ u.full_name }}</td><td><span class="badge b-info">{{ u.role }}</span></td><td>{% if u.active %}<span class="badge b-success">Active</span>{% else %}<span class="badge b-inactive">Inactive</span>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4">No accounts found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

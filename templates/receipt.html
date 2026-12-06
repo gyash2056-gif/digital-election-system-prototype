@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Ballot submitted{% endblock %}
+{% block content %}
+<section class="card login receipt-card" aria-labelledby="receipt-title">
+  <div class="success-mark" aria-hidden="true">✓</div>
+  <p class="eyebrow">Submission complete</p>
+  <h1 id="receipt-title">Your ballot was recorded</h1>
+  <p class="sub">{{ e.title }}</p>
+  <div class="receipt"><span class="receipt-label">Vote reference ID</span><span class="mono" id="receipt-id">{{ r.id }}</span></div>
+  <div class="note success">Keep this reference ID. It confirms that an encrypted ballot is stored; it does not reveal or prove your candidate selection.</div>
+  <p class="help-text">Your selection is not displayed on this page or linked to your voter account.</p>
+  <div class="btn-row">
+    <button class="btn sec" type="button" data-copy-target="#receipt-id">Copy reference ID</button>
+    <button class="btn sec" type="button" data-print>Print receipt</button>
+    <a class="btn" href="{{ url_for('voter_home') }}">Return to my elections</a>
+  </div>
+  <p class="copy-status help-text" aria-live="polite" data-copy-status></p>
+</section>
+{% endblock %}

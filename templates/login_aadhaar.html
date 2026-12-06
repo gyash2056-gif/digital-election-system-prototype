@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Verify demo number{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="card auth-card" aria-labelledby="verify-number-title">
+    <div class="form-titlebar"><p class="eyebrow eyebrow-light">Sign-in verification · Step 1 of 2</p><h1 id="verify-number-title">Verify your demo number</h1></div>
+    <p class="auth-intro">Enter the same made-up 12-digit value used when this demo account was created.</p>
+    <div class="note warning"><strong>Demo only:</strong> Never enter a real Aadhaar number. This local app compares only the fake value saved for the account; it does not contact UIDAI.</div>
+    <form method="post" action="{{ url_for('demo_login_aadhaar') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-field"><label for="aadhaar_number">Fake demo number (12 digits)</label><input type="text" id="aadhaar_number" name="aadhaar_number" required inputmode="numeric" pattern="[0-9]{12}" minlength="12" maxlength="12" autocomplete="off" autofocus></div>
+      <button class="btn full" type="submit">Verify number</button>
+    </form>
+    <p class="auth-links"><a href="{{ url_for('login') }}">Cancel and return to sign in</a></p>
+  </section>
+  <aside class="auth-side"><p class="eyebrow eyebrow-light">Verification flow</p><h2>Your number is checked before the sample OTP step</h2>
+    <div class="security-point"><span class="security-check" aria-hidden="true">1</span><div><strong>Number match</strong><span>A mismatch returns you here to try again.</span></div></div>
+    <div class="security-point"><span class="security-check" aria-hidden="true">2</span><div><strong>Sample OTP</strong><span>The next step uses a fixed local demo code. No message is sent.</span></div></div>
+  </aside>
+</div>
+{% endblock %}

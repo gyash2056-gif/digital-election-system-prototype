@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Audit verification result{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Integrity verification</p><h1>Audit check result</h1><p class="sub">Result of the SHA-256 hash-chain and checkpoint verification.</p></header>
+{% if r.ok %}
+<section class="verdict pass" role="status"><h2 class="ok-t">✓ Audit chain verified</h2><p>All {{ r.events }} records are intact and linked. {{ r.checkpoints }} saved checkpoint(s) match the log.</p></section>
+{% else %}
+<section class="verdict fail" role="alert"><h2 class="bad-t">Integrity issue detected</h2><p>The audit log does not match its hashes or checkpoints. Treat the election data as unverified pending investigation.</p><ul class="plain">{% for p in r.problems %}<li>{{ p }}</li>{% endfor %}</ul></section>
+{% endif %}
+<a class="btn sec" href="{{ url_for('audit_home') }}">Return to security &amp; audit</a>
+{% endblock %}

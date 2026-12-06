@@ -1,0 +1,16 @@
+{$DOMAIN} {
+    encode zstd gzip
+
+    reverse_proxy web1:8000 web2:8000 {
+        lb_policy round_robin
+        health_uri /healthz
+        health_interval 10s
+        health_timeout 3s
+    }
+
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+    }
+}

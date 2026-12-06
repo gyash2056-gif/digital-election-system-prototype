@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Security and audit{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Security monitoring</p><div class="heading-row"><div><h1>Security &amp; audit</h1><p class="sub">Review recorded system activity, ballot-box consistency, and audit-chain integrity.</p></div><span class="badge b-info">Read-only monitoring</span></div></header>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-number">{{ n_events }}</div><div class="stat-label">Audit events</div></div>
+  <div class="stat-card"><div class="stat-number">{{ cps }}</div><div class="stat-label">Saved checkpoints</div></div>
+  <div class="stat-card"><div class="stat-number">{{ board|length }}</div><div class="stat-label">Elections started</div></div>
+  <div class="stat-card"><div class="stat-number mono">{{ head[:12] }}…</div><div class="stat-label">Current chain head</div></div>
+</div>
+<section class="card">
+  <div class="card-header"><div><h2>Integrity actions</h2><p>Verification checks the stored SHA-256 event chain and sealed checkpoints.</p></div></div>
+  <div class="btn-row">
+    <form method="post" action="{{ url_for('audit_verify') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">Verify audit chain</button></form>
+    <form method="post" action="{{ url_for('audit_checkpoint') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sec" type="submit">Save checkpoint</button></form>
+  </div>
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Ballot-box consistency</h2><p>Compares stored encrypted ballots with eligibility records marked as consumed.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Election</th><th>Status</th><th>Ballots stored</th><th>Eligibility consumed</th><th>Count match</th><th>Details</th></tr></thead><tbody>
+    {% for b in board %}<tr><td>{{ b.title }}</td><td><span class="badge b-{{ b.status }}">{{ b.status }}</span></td><td>{{ b.stored }}</td><td>{{ b.consumed }}</td><td>{% if b.stored == b.consumed %}<span class="ok-t">✓ Match</span>{% else %}<span class="bad-t">Mismatch</span>{% endif %}</td><td><a class="btn sec sm" href="{{ url_for('audit_ballots', eid=b.election_id) }}">Encrypted ballot list</a></td></tr>
+    {% else %}<tr><td colspan="6">No elections have started.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="card">
+  <div class="card-header"><div><h2>Recent audit activity</h2><p>Latest records include authentication, rejected ballot, and administrative events when logged by the backend.</p></div></div>
+  <p class="note">Failed login and duplicate-vote activity is visible only when recorded as an event below. Separate counters and live monitoring are not implemented.</p>
+  <div class="table-wrap mt-14"><table><thead><tr><th>Event</th><th>Outcome</th><th>Time (UTC)</th><th>Actor reference</th><th>Record hash</th></tr></thead><tbody>
+    {% for ev in events %}<tr><td>{{ ev.event_type }}</td><td><span class="badge {% if ev.outcome in ('success','ok','pass','password_ok','otp_verified') %}b-success{% elif ev.outcome in ('FAIL','bad_otp','aadhaar_mismatch','failed','duplicate','system_error') %}b-error{% else %}b-info{% endif %}">{{ ev.outcome }}</span></td><td class="mono">{{ ev.created_at }}</td><td class="mono">{{ ev.actor_ref }}</td><td class="mono">{{ ev.record_hash[:16] }}…</td></tr>
+    {% else %}<tr><td colspan="5">No audit activity recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

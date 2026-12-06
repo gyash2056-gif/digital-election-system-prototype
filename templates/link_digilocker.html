@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Link an existing account{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <section class="card auth-card" aria-labelledby="link-title">
+    <div class="form-titlebar"><p class="eyebrow eyebrow-light">Account linking</p><h1 id="link-title">Link an existing account</h1></div>
+    {% if name %}<p class="auth-intro">Identity provider returned the name: <strong>{{ name }}</strong></p>{% endif %}
+    <p class="auth-intro">For this first sign-in, enter the username and password issued by the election administrator. This links your existing role and election eligibility to the verified provider identity.</p>
+    <form method="post" action="{{ url_for('link_digilocker') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-field"><label for="username">Account username</label><input type="text" id="username" name="username" required maxlength="64" autocomplete="username" autofocus></div>
+      <div class="form-field"><label for="password">Account password</label><div class="password-control"><input type="password" id="password" name="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-password-toggle="#password" aria-pressed="false">Show</button></div></div>
+      {% if turnstile_required %}<div class="bot-check" data-turnstile-widget data-sitekey="{{ turnstile_site_key }}" aria-label="Bot verification"></div>{% endif %}
+      <button class="btn full" type="submit">Link account and sign in</button>
+    </form>
+  </section>
+  <aside class="auth-side"><p class="eyebrow eyebrow-light">Account security</p><h2>Link only your own account</h2><p>This flow associates the provider identity with the existing account after password verification. Your current role and eligibility remain controlled by the application.</p></aside>
+</div>
+{% endblock %}

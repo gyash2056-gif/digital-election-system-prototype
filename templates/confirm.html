@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review and confirm vote{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Secure ballot · Final review</p><h1>Review your selection</h1><p class="sub">{{ e.title }}</p>
+  <div class="vote-flow" aria-label="Voting steps"><span class="vote-step">1 · Select</span><span class="vote-step-divider"></span><span class="vote-step active">2 · Review</span><span class="vote-step-divider"></span><span class="vote-step">3 · Submit</span></div>
+</header>
+<section class="card" aria-labelledby="confirm-heading">
+  <h2 id="confirm-heading">You selected</h2>
+  <div class="choice-review"><strong>{{ cand.display_name }}</strong><p class="help-text">This selection is visible only on this pre-submission review screen.</p></div>
+  <div class="note warning mt-16"><strong>Final confirmation:</strong> Once submitted, your ballot is encrypted and this action cannot be undone. Your selection will not be shown on the receipt or voter dashboard.</div>
+  <form method="post" action="{{ url_for('vote_submit', eid=e.election_id) }}" class="btn-row mt-18">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="candidate_id" value="{{ cand.candidate_id }}">
+    <button class="btn" type="submit">Confirm and submit ballot</button><a class="btn sec" href="{{ url_for('vote', eid=e.election_id) }}">Change selection</a>
+  </form>
+</section>
+{% endblock %}

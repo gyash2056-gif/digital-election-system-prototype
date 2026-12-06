@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a3a6b">
+  <meta name="description" content="Digital Election System academic prototype. Secure, transparent, and verifiable demonstration.">
+  <title>{% block title %}Digital Election System{% endblock %} · Academic Prototype</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if turnstile_required %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>{% endif %}
+  <script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap header-main">
+      <a class="identity" href="{{ url_for('home') }}" aria-label="Digital Election System home">
+        <span class="identity-brand"><span class="identity-mark" aria-hidden="true"><img src="{{ url_for('static', filename='eci-logo.svg') }}" alt=""></span><span class="demo-logo-note">for demo purpose only</span></span>
+        <span class="identity-copy"><strong>Digital Election System</strong><span lang="hi" class="identity-hindi">डिजिटल निर्वाचन प्रणाली</span><span class="identity-tagline">Secure. Transparent. Verifiable.</span></span>
+      </a>
+      <div class="header-meta">
+        <span class="security-cue"><span aria-hidden="true">▣</span> AES-256-GCM + RSA-OAEP ballot protection</span>
+        {% if user %}<span class="last-login-note">Last login time is not recorded by this prototype.</span>{% endif %}
+      </div>
+    </div>
+    {% if user %}<div class="tricolor-accent" aria-hidden="true"><span></span><span></span><span></span></div>{% endif %}
+  </header>
+  {% if user %}
+<nav class="portal-nav" aria-label="Primary navigation">
+    <div class="wrap portal-nav-inner">
+      {% if user and user.role == 'voter' %}
+        <a href="{{ url_for('voter_home') }}" {% if request.endpoint == 'voter_home' and request.args.get('view') != 'results' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('receipt_check') }}" {% if request.endpoint == 'receipt_check' %}aria-current="page"{% endif %}>Verify vote</a>
+        <a href="{{ url_for('voter_home', view='results') }}" {% if request.endpoint == 'voter_home' and request.args.get('view') == 'results' %}aria-current="page"{% endif %}>Elections &amp; results</a><a href="#help">Help</a>
+      {% elif user and user.role == 'admin' %}
+        <a href="{{ url_for('admin') }}" {% if request.endpoint in ['admin','election_admin'] %}aria-current="page"{% endif %}>Home</a>
+        <a href="{{ url_for('audit_home') }}" {% if request.endpoint in ['audit_home','audit_verify','audit_checkpoint','audit_ballots'] %}aria-current="page"{% endif %}>Security &amp; audit</a><a href="#help">Help</a>
+      {% elif user and user.role == 'auditor' %}
+        <a href="{{ url_for('audit_home') }}" {% if request.endpoint in ['audit_home','audit_verify','audit_checkpoint','audit_ballots'] %}aria-current="page"{% endif %}>Security &amp; audit</a><a href="#help">Help</a>
+      {% endif %}
+      <span class="nav-spacer"></span>
+      {% if user %}
+        <details class="nav-dropdown">
+          <summary>{{ user.full_name }} <span class="role">{{ user.role }}</span></summary>
+          <div class="dropdown-panel">
+            <span class="dropdown-note">Last login time is not recorded.</span>
+            <a href="{{ url_for('account') }}">Profile / account</a>
+            {% if user.role == 'voter' %}<a href="{{ url_for('voter_home') }}">My elections</a><a href="{{ url_for('receipt_check') }}">Verify receipt</a>{% endif %}
+            {% if user.role == 'admin' %}<a href="{{ url_for('admin') }}">Administrator dashboard</a><a href="{{ url_for('audit_home') }}">Security and audit</a>{% endif %}
+            {% if user.role == 'auditor' %}<a href="{{ url_for('audit_home') }}">Audit dashboard</a>{% endif %}
+            <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-logout" type="submit">Sign out</button></form>
+          </div>
+        </details>
+      {% endif %}
+    </div>
+  </nav>
+{% endif %}
+  <main class="wrap" id="main" tabindex="-1">
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="alert">{{ m }}</div>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-columns">
+      <section><h2>About</h2><p>Digital Election System is an academic prototype demonstrating ballot encryption and audit logging.</p><p>Not for conducting real elections.</p></section>
+      <section><h2>Quick links</h2>
+        {% if user and user.role == 'voter' %}<a href="{{ url_for('voter_home') }}">My elections</a><a href="{{ url_for('receipt_check') }}">Verify a receipt</a>
+        {% elif user and user.role == 'admin' %}<a href="{{ url_for('admin') }}">Dashboard</a><a href="{{ url_for('audit_home') }}">Security &amp; audit</a>
+        {% elif user and user.role == 'auditor' %}<a href="{{ url_for('audit_home') }}">Security &amp; audit</a>
+        {% else %}<a href="{{ url_for('login') }}">Sign in</a>{% if config.LOCAL_DEMO_MODE %}<a href="{{ url_for('signup') }}">Demo registration</a>{% endif %}{% endif %}
+      </section>
+      <section id="help"><h2>Contact &amp; help</h2><p>This prototype runs locally. No helpline or support service is configured.</p><p>Refreshing an authenticated page signs you out. Closing the browser ends the session.</p></section>
+      <section><h2>Policies &amp; access</h2><p>Privacy: demo data is stored in the local project database.</p><p>Language: English interface; Hindi translation is pending.</p><p>Visitor counter and last-login history are not implemented.</p></section>
+    </div>
+    <div class="footer-bottom"><div class="wrap footer-bottom-inner"><span>Developed as an academic mini-project. Not an official government website.</span><span>Last updated: 27 October 2026</span></div></div>
+  </footer>
+</body>
+</html>

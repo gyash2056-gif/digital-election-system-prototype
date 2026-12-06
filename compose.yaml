@@ -1,0 +1,80 @@
+services:
+  init:
+    build: .
+    command: ["python", "init_production.py"]
+    environment:
+      ELECTION_DATA_DIR: /data
+      ELECTION_KEY_PASSPHRASE: ${ELECTION_KEY_PASSPHRASE:?Set a strong ELECTION_KEY_PASSPHRASE in .env}
+    volumes:
+      - election_data:/data
+    restart: "no"
+
+  web1:
+    build: .
+    environment: &app-env
+      ELECTION_DATA_DIR: /data
+      LOCAL_DEMO_MODE: ${LOCAL_DEMO_MODE:-0}
+      TRUST_PROXY: "1"
+      SESSION_COOKIE_SECURE: "1"
+      TURNSTILE_REQUIRED: "1"
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?Set TURNSTILE_SITE_KEY in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?Set TURNSTILE_SECRET_KEY in .env}
+      TURNSTILE_HOSTNAME: ${TURNSTILE_HOSTNAME:?Set TURNSTILE_HOSTNAME in .env}
+      DIGILOCKER_CLIENT_ID: ${DIGILOCKER_CLIENT_ID:-}
+      DIGILOCKER_CLIENT_SECRET: ${DIGILOCKER_CLIENT_SECRET:-}
+      DIGILOCKER_REDIRECT_URI: ${DIGILOCKER_REDIRECT_URI:-}
+      DIGILOCKER_AUTHORIZE_URL: ${DIGILOCKER_AUTHORIZE_URL:-https://dev-meripehchaan.dl6.in/public/oauth2/1/authorize}
+      DIGILOCKER_TOKEN_URL: ${DIGILOCKER_TOKEN_URL:-https://dev-meripehchaan.dl6.in/public/oauth2/1/token}
+    volumes:
+      - election_data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  web2:
+    build: .
+    environment: *app-env
+    volumes:
+      - election_data:/data
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web1:
+        condition: service_healthy
+      web2:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  election_data:
+  caddy_data:
+  caddy_config:
+

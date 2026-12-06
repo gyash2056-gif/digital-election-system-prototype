@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Manage election{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{{ url_for('admin') }}">← All elections</a></p>
+<header class="page-heading"><p class="eyebrow">Election management</p><div class="heading-row"><div><h1>{{ e.title }}</h1><p class="sub">Review this election’s setup, eligibility, and lifecycle.</p></div><span class="badge b-{{ e.status }}">{{ e.status }}</span></div></header>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-number">{{ cands|length }}</div><div class="stat-label">Candidates</div></div>
+  <div class="stat-card"><div class="stat-number">{{ registered|length }}</div><div class="stat-label">Eligible voters</div></div>
+  <div class="stat-card"><div class="stat-number">{{ n_ballots }}</div><div class="stat-label">Encrypted ballots</div></div>
+  <div class="stat-card"><div class="stat-number">{{ n_voted }}</div><div class="stat-label">Eligibility records consumed</div></div>
+</div>
+<section class="card lifecycle-card">
+  <div class="card-header"><div><h2>Election lifecycle</h2><p>Available actions depend on the current election state.</p></div></div>
+  <div class="row-actions">
+    {% if e.status == 'draft' %}
+      <form method="post" action="{{ url_for('election_status', eid=e.election_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="open"><button class="btn" type="submit">Open voting</button></form>
+      <span class="note">Opening requires at least two candidates and one eligible voter.</span>
+    {% elif e.status == 'open' %}
+      <form method="post" action="{{ url_for('election_status', eid=e.election_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="close"><button class="btn danger" type="submit">Close voting</button></form>
+      <span class="note warning">Voter eligibility changes are locked while voting is open.</span>
+    {% elif e.status == 'closed' %}
+      <form method="post" action="{{ url_for('election_tally', eid=e.election_id) }}" class="row-actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grow"><label for="passphrase">Election key passphrase</label><input type="password" id="passphrase" name="passphrase" required autocomplete="off"></div><button class="btn" type="submit">Decrypt and tally</button>
+      </form>
+    {% else %}<a class="btn" href="{{ url_for('results', eid=e.election_id) }}">View published results</a>{% endif %}
+  </div>
+</section>
+<div class="grid g2">
+  <section class="card">
+    <div class="card-header"><div><h2>Candidates</h2><p>Candidate symbols are not configured in this prototype.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Candidate name</th></tr></thead><tbody>{% for c in cands %}<tr><td>{{ c.display_name }}</td></tr>{% else %}<tr><td>No candidates yet.</td></tr>{% endfor %}</tbody></table></div>
+    {% if e.status == 'draft' %}<form method="post" action="{{ url_for('candidate_add', eid=e.election_id) }}" class="row-actions mt-16"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grow"><label for="display_name">Add candidate</label><input type="text" id="display_name" name="display_name" required minlength="2" maxlength="80"></div><button class="btn" type="submit">Add candidate</button>
+    </form>{% endif %}
+  </section>
+  <section class="card">
+    <div class="card-header"><div><h2>Voter eligibility</h2><p>Eligibility applies only to this election.</p></div></div>
+    {% if e.status == 'draft' and registered %}
+      <form method="post" action="{{ url_for('eligible_remove', eid=e.election_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="table-wrap"><table><thead><tr><th>Select</th><th>Voter</th><th>Username</th></tr></thead><tbody>{% for u in registered %}<tr><td class="voter-check"><input type="checkbox" name="user_id" value="{{ u.user_id }}" aria-label="Select {{ u.full_name }} to remove"></td><td>{{ u.full_name }}</td><td class="mono">{{ u.username }}</td></tr>{% endfor %}</tbody></table></div>
+        <div class="row-actions mt-12"><button class="btn danger" type="submit">Remove selected voters</button></div>
+      </form>
+    {% elif registered %}
+      <div class="table-wrap"><table><thead><tr><th>Voter</th><th>Username</th></tr></thead><tbody>{% for u in registered %}<tr><td>{{ u.full_name }}</td><td class="mono">{{ u.username }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty-state"><p>No voters are assigned to this election yet.</p></div>{% endif %}
+    {% if e.status == 'draft' and available %}
+      <form method="post" action="{{ url_for('eligible_add', eid=e.election_id) }}" class="available-voters voter-picker"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h3>Add eligible voters</h3><label class="voter-choice select-all"><input type="checkbox" id="select-all-voters"> Select all available voters</label>
+        {% for u in available %}<label class="voter-choice"><input type="checkbox" name="user_id" value="{{ u.user_id }}"> <span>{{ u.full_name }} <span class="mono">({{ u.username }})</span></span></label>{% endfor %}
+        <div class="row-actions mt-12"><button class="btn" type="submit">Add selected voters</button></div>
+      </form>
+    {% elif e.status == 'draft' %}<p class="note">All active voter accounts are already assigned.</p>{% endif %}
+  </section>
+</div>
+{% if e.status == 'draft' and available %}<script src="{{ url_for('static', filename='election_admin.js') }}" defer></script>{% endif %}
+{% endblock %}

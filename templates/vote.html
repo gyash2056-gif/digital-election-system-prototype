@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Cast your vote{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">Secure ballot</p><h1>{{ e.title }}</h1><p class="sub">Select one candidate. You will review the selection on the next screen before submitting.</p>
+  <div class="vote-flow" aria-label="Voting steps"><span class="vote-step active">1 · Select</span><span class="vote-step-divider"></span><span class="vote-step">2 · Review</span><span class="vote-step-divider"></span><span class="vote-step">3 · Submit</span></div>
+</header>
+<form method="post" action="{{ url_for('vote_confirm', eid=e.election_id) }}" class="card ballot-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="card-header"><div><h2>Choose one candidate</h2><p>Candidate symbols are not configured in this prototype; initials are used as visual identifiers.</p></div></div>
+  <div class="candidate-list">
+    {% for c in cands %}<label class="candidate-option"><input type="radio" name="candidate_id" value="{{ c.candidate_id }}" required><span class="candidate-symbol" aria-hidden="true">{{ c.display_name[:1]|upper }}</span><span class="candidate-copy"><strong>{{ c.display_name }}</strong><small>Candidate</small></span></label>
+    {% else %}<div class="note warning">No candidates are available for this election. Contact the administrator.</div>{% endfor %}
+  </div>
+  <div class="btn-row mt-20"><button class="btn" type="submit" {% if not cands %}disabled{% endif %}>Review selection</button><a class="btn sec" href="{{ url_for('voter_home') }}">Cancel</a></div>
+  <p class="help-text">Your submitted selection is encrypted. You may cast only one ballot in this election.</p>
+</form>
+{% endblock %}
